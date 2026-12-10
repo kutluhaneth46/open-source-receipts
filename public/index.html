@@ -1,0 +1,199 @@
+<!doctype html>
+<!--
+  Built on the free website template by 8B: https://8b.com/templates/misprint/
+  Source: https://github.com/8bsite/graphic-design-studio-website-template
+  MIT License (code), see /LICENSE-template.txt · Fonts: Google Fonts (OFL)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Source Receipts · your 2026, signed by the maintainers</title>
+<meta name="description" content="Type a GitHub username and print every pull request another project merged in 2026, one line per merge, stamped with the maintainer who said yes.">
+<meta name="generator" content="8B Templates">
+<meta name="theme-color" content="#1f2a7a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Open Source Receipts · your 2026, signed by the maintainers">
+<meta property="og:description" content="Every pull request another project merged in 2026, printed as a receipt and stamped by the maintainer who merged it.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2a7a'/%3E%3Cpath d='M18 12h28v40l-4.7-3-4.6 3-4.7-3-4.7 3-4.6-3-4.7 3z' fill='%23fdfbf4'/%3E%3Cpath d='M24 24h16M24 31h16M24 38h10' stroke='%23ff4f7b' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+<a class="visually-hidden" href="#main">Skip to the receipt</a>
+<header id="nav">
+  <a class="nav__logo" href="/" aria-label="Open Source Receipts, home">open source receipts <b>2026</b></a>
+  <nav class="nav__links" aria-label="Main">
+    <a class="m-link" href="/#wall">maintainer wall</a>
+    <a class="m-link" href="/#built">how it's built</a>
+    <a class="m-link" href="/#faq">questions</a>
+    <a class="m-btn" href="/#counter"><span>print yours</span></a>
+  </nav>
+  <button class="m-iconbtn nav__menu" type="button" aria-label="Open menu" popovertarget="nav-overlay">
+    <svg class="m-iconbtn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h16M4 15h16"/></svg>
+  </button>
+  <div class="nav__overlay on-ink" id="nav-overlay" popover>
+    <div class="nav__overlay-top">
+      <span class="m-text-6">open source receipts</span>
+      <button class="m-iconbtn" type="button" aria-label="Close menu" popovertarget="nav-overlay" popovertargetaction="hide">
+        <svg class="m-iconbtn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <nav class="nav__overlay-links" aria-label="Menu">
+      <a href="/#counter">print yours</a>
+      <a href="/#wall">maintainer wall</a>
+      <a href="/#built">how it's built</a>
+      <a href="/#faq">questions</a>
+    </nav>
+    <p class="m-text-3">Every line is a pull request someone else's project accepted in 2026.</p>
+  </div>
+</header>
+
+<main id="main">
+<section id="opening" aria-labelledby="headline">
+  <div class="open__copy">
+    <p class="m-kicker" id="kicker">Year in review · 2026</p>
+    <h1 class="m-text-2" id="headline">your open source year, signed by the maintainers</h1>
+    <p class="m-text open__lead" id="lead">Commits to your own repos are easy to count. This counts the work other projects accepted. Type a GitHub username and we print every pull request that was merged into someone else's repository in 2026, one line per merge, stamped with the maintainer who said yes.</p>
+    <form class="counter" id="counter" autocomplete="off" novalidate>
+      <label class="m-text-3" for="login">GitHub username</label>
+      <div class="counter__row">
+        <div class="counter__field">
+          <span class="counter__at" aria-hidden="true">@</span>
+          <input class="counter__input" id="login" name="login" type="text" inputmode="text" spellcheck="false" autocapitalize="off" maxlength="39" placeholder="kutluhaneth46" required>
+        </div>
+        <button class="m-btn" type="submit" id="print-btn">print receipt</button>
+      </div>
+      <p class="counter__hint m-text-3"><span>Try</span> <a class="chip" href="/r/kutluhaneth46" data-login="kutluhaneth46">@kutluhaneth46</a> <span id="hint-msg" role="status"></span></p>
+    </form>
+    <div class="open__facts" id="facts" aria-live="polite"></div>
+  </div>
+
+  <div class="desk" aria-label="Receipt printer">
+    <div class="printer" id="printer">
+      <div class="printer__top"><span class="printer__led" id="printer-led">ready</span><span>rcpt · 2026</span></div>
+      <div class="printer__slot"></div>
+    </div>
+    <div class="roll" id="roll">
+      <article class="receipt" id="receipt" aria-live="polite" aria-busy="false">
+        <div class="r-center r-muted">Loading the roll…</div>
+      </article>
+    </div>
+    <div class="desk__actions" id="actions" hidden>
+      <button class="m-btn" type="button" id="dl-btn">download image</button>
+      <button class="m-btn-2" type="button" id="copy-btn">copy link</button>
+      <a class="m-btn-2" id="perma-link" href="/">open permalink</a>
+    </div>
+    <p class="desk__note m-text-3" id="desk-note" role="status"></p>
+
+    <section class="story" id="story" aria-labelledby="story-title" hidden>
+      <div class="story__head">
+        <h2 class="m-text-6" id="story-title">the year, in cited sentences</h2>
+      </div>
+      <ol class="story__list" id="story-list"></ol>
+      <p class="story__foot m-text-3" id="story-foot"></p>
+    </section>
+  </div>
+</section>
+
+<section id="wall" class="wrap" aria-labelledby="wall-title">
+  <div class="sec-head">
+    <p class="m-kicker">Netlify Database · live</p>
+    <h2 class="m-text-2" id="wall-title">the maintainer wall</h2>
+    <p class="m-text">Every receipt adds its lines to one shared ledger. These are the maintainers whose merges appear on the most receipts printed here, counted in Postgres every time this page loads.</p>
+  </div>
+  <div class="wall__grid">
+    <table class="ledger" id="wall-table">
+      <caption class="m-text-3">Ranked by contributors whose work they merged, then by pull requests.</caption>
+      <thead><tr><th scope="col">Maintainer</th><th scope="col" class="num">Contributors</th><th scope="col" class="num">PRs</th><th scope="col" class="hide-sm">Latest repo</th></tr></thead>
+      <tbody id="wall-body"><tr><td colspan="4" class="r-muted">Reading the ledger…</td></tr></tbody>
+    </table>
+    <aside class="wall__side">
+      <div class="tally" id="tally"></div>
+      <div>
+        <p class="m-text-3" style="margin-bottom:.6rem">Recently printed</p>
+        <div class="recent" id="recent"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="built" class="wrap" aria-labelledby="built-title">
+  <div class="sec-head">
+    <p class="m-kicker">Under the paper</p>
+    <h2 class="m-text-2" id="built-title">how it's built on netlify</h2>
+    <p class="m-text">Three Netlify pieces, each doing a job you can see on this page. Nothing is decorative: switch either primitive off and a feature disappears.</p>
+  </div>
+  <div class="built__grid">
+    <article class="card card--ink">
+      <h3 class="m-text-4">Netlify Database</h3>
+      <ul class="m-text">
+        <li><span>Stores every receipt and its lines in Postgres, which is what makes <code>/r/username</code> a permanent link with a fixed serial number.</span></li>
+        <li><span>Computes your upstream rank with <code>percent_rank()</code> across every receipt printed so far, on each view.</span></li>
+        <li><span>Builds the maintainer wall with a <code>GROUP BY</code> over all lines from all receipts.</span></li>
+        <li><span>Caches GitHub answers for 24 hours in <code>github_cache</code>, so a popular receipt costs one fetch a day.</span></li>
+        <li><span>Keeps per visitor limits in <code>rate_events</code>, with addresses stored only as salted hashes.</span></li>
+        <li><span>Schema lives in <code>netlify/database/migrations</code> and is applied by Netlify on deploy.</span></li>
+      </ul>
+    </article>
+    <article class="card card--paper">
+      <h3 class="m-text-4">Netlify AI Gateway</h3>
+      <ul class="m-text">
+        <li><span>Writes the short story under each receipt with <code>gemini-3.1-flash-lite</code>, called with the keys Netlify injects. No provider account, no key in the code.</span></li>
+        <li><span>Every sentence must cite a pull request stored on that receipt. The server checks each citation against the database and strikes any sentence without one before it reaches you.</span></li>
+        <li><span>Each story is saved next to its receipt and reused until the receipt changes, so a model call happens once per new year of work, not once per visit.</span></li>
+        <li><span>If the gateway is busy or out of credits, the receipt still prints and says so.</span></li>
+      </ul>
+    </article>
+  </div>
+  <p class="built__note m-text">The printer itself is three Netlify Functions: one reads GitHub with GraphQL (merged pull requests in 2026, your own repositories left out, with the maintainer who merged each one), one writes the story, and one reads the wall.</p>
+</section>
+
+<section id="faq" class="wrap" aria-labelledby="faq-title">
+  <div class="sec-head">
+    <p class="m-kicker">Fine print</p>
+    <h2 class="m-text-2" id="faq-title">questions</h2>
+  </div>
+  <div class="faq__list">
+    <details class="faq__item"><summary>What counts as a line?<span class="faq__sign" aria-hidden="true"></span></summary><p class="m-text">A pull request you authored that was merged in 2026 into a repository you do not own, by someone other than you. Pull requests to your own repositories, and ones you merged yourself, are left off and counted separately at the bottom of the receipt.</p></details>
+    <details class="faq__item"><summary>Why maintainers and not commits?<span class="faq__sign" aria-hidden="true"></span></summary><p class="m-text">A merge is a decision. Someone who looks after that project read your change and accepted it. A receipt signed by those people says more about a year of open source than a contribution graph.</p></details>
+    <details class="faq__item"><summary>Where does the data come from?<span class="faq__sign" aria-hidden="true"></span></summary><p class="m-text">The public GitHub GraphQL API. Only public activity is visible, and very busy accounts are read up to their 500 most recent merges, which the receipt marks. Numbers refresh at most once a day.</p></details>
+    <details class="faq__item"><summary>Who writes the story?<span class="faq__sign" aria-hidden="true"></span></summary><p class="m-text">A small language model reached through Netlify AI Gateway. It only sees the lines on your receipt, and any sentence that does not point to one of them is struck by the server. Tap a citation to open the pull request behind it.</p></details>
+    <details class="faq__item"><summary>What do you store?<span class="faq__sign" aria-hidden="true"></span></summary><p class="m-text">Public GitHub facts for each printed receipt: username, avatar link and the merged pull requests on it, plus the story. Visitor addresses are never stored, only a salted hash used for rate limits and deleted after two days.</p></details>
+  </div>
+</section>
+</main>
+
+<footer id="footer">
+  <div class="footer__corners">
+    <p class="m-text-3">Open Source Receipts, a year in review for the people who ship upstream.</p>
+    <nav class="footer__links m-text-3" aria-label="Footer">
+      <a class="m-link" href="/#counter">print yours</a>
+      <a class="m-link" href="/#wall">wall</a>
+      <a class="m-link" href="/#built">built</a>
+      <a class="m-link" href="https://github.com/kutluhaneth46/open-source-receipts">source</a>
+    </nav>
+    <p class="m-text-3 footer__note">Printed in two inks on Netlify. · Design: <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></p>
+  </div>
+  <div class="footer__mark" aria-hidden="true">
+    <svg class="xword footer__svg" viewBox="0 -75 1600 575" focusable="false">
+      <use class="xword__layer" href="#footer-word" style="--i:8"/>
+      <use class="xword__layer" href="#footer-word" style="--i:7"/>
+      <use class="xword__layer" href="#footer-word" style="--i:6"/>
+      <use class="xword__layer" href="#footer-word" style="--i:5"/>
+      <use class="xword__layer" href="#footer-word" style="--i:4"/>
+      <use class="xword__layer" href="#footer-word" style="--i:3"/>
+      <use class="xword__layer" href="#footer-word" style="--i:2"/>
+      <use class="xword__layer" href="#footer-word" style="--i:1"/>
+      <g class="xword__face"><text class="xword__text" id="footer-word" x="800" y="330" text-anchor="middle" style="--len:8">receipts</text></g>
+      <use class="xword__contour footer__contour" href="#footer-word"/>
+    </svg>
+  </div>
+</footer>
+</body>
+</html>

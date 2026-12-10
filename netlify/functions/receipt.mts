@@ -7,7 +7,8 @@ const PRINTS_PER_HOUR = 12;
 
 export default async (req: Request, context: Context) => {
   const login = cleanLogin(context.params.login ?? new URL(req.url).pathname.split("/").pop());
-  if (!login) return json({ state: "invalid", message: "That is not a valid GitHub username." }, 400);
+  // 200 on purpose: every honest state travels in the body, so the browser logs no failed request.
+  if (!login) return json({ state: "invalid", message: "That is not a valid GitHub username." });
   const key = login.toLowerCase();
   const view = new URL(req.url).searchParams.get("view") === "1";
 
@@ -23,7 +24,7 @@ export default async (req: Request, context: Context) => {
       const limit = await overLimit(hashIp(context.ip), "print", PRINTS_PER_HOUR, 60);
       if (limit.limited) {
         if (stored) return json({ state: "ok", source: "database", stale: true, receipt: stored });
-        return json({ state: "rate_limited", scope: "visitor", retryAfter: limit.retryAfter }, 429);
+        return json({ state: "rate_limited", scope: "visitor", retryAfter: limit.retryAfter });
       }
       fetched = await fetchYear(login);
       source = "github";
@@ -42,17 +43,17 @@ export default async (req: Request, context: Context) => {
         // 200 on purpose: a missing GitHub user is a normal answer, not a missing route.
         return json({ state: "not_found", login });
       case "organization":
-        return json({ state: "organization", login: fetched.login }, 422);
+        return json({ state: "organization", login: fetched.login });
       case "rate_limited":
         if (stored) return json({ state: "ok", source: "database", stale: true, receipt: stored });
-        return json({ state: "rate_limited", scope: "github", retryAfter: fetched.retryAfter }, 429);
+        return json({ state: "rate_limited", scope: "github", retryAfter: fetched.retryAfter });
       default:
         if (stored) return json({ state: "ok", source: "database", stale: true, receipt: stored });
-        return json({ state: "error", message: fetched.message }, 502);
+        return json({ state: "error", message: fetched.message });
     }
   } catch (err) {
     console.error("receipt failed", err);
-    return json({ state: "error", message: "The printer jammed. Try again in a moment." }, 500);
+    return json({ state: "error", message: "The printer jammed. Try again in a moment." });
   }
 };
 

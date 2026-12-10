@@ -2,7 +2,7 @@ import type { Line } from "./github.mts";
 
 export const STORY_MODEL = "gemini-3.1-flash-lite";
 // Bump when the prompt changes so saved stories are rewritten once.
-export const STORY_VERSION = "v3";
+export const STORY_VERSION = "v4";
 const MAX_LINES_IN_PROMPT = 40;
 const MAX_SENTENCES = 6;
 
@@ -142,4 +142,40 @@ export async function writeStory(system: string, user: string): Promise<GatewayR
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Pins the ending: the last sentence must cite the newest merge on the receipt.
+ * If the model's last sentence does not, earlier sentences that announce an ending
+ * ("Finally, ...") and do not cite the newest merge are removed, and a closing
+ * sentence written here from the stored line is appended. No extra model call.
+ */
+export function pinClosing(story: Story, lines: Line[]): Story {
+  if (!lines.length) return story;
+  const newest = [...lines].sort((a, b) => a.mergedAt.localeCompare(b.mergedAt)).at(-1)!;
+  const key = keyOf(newest);
+  const citesNewest = (s: Sentence) => s.cites.some((c) => c.toLowerCase() === key.toLowerCase());
+  const last = story.sentences.at(-1);
+  if (last && citesNewest(last)) return story;
+
+  const ending = /^(finally|lastly|ultimately|eventually|to close|in the end|by (january|february|march|april|may|june|july|august|september|october|november|december)\b|the year (closed|ended))/i;
+  let struck = story.struck;
+  const kept = story.sentences.filter((s) => {
+    if (ending.test(s.text.trim()) && !citesNewest(s)) {
+      struck++;
+      return false;
+    }
+    return true;
+  });
+  const d = new Date(newest.mergedAt);
+  const month = MONTH_NAMES[d.getUTCMonth()];
+  const who = newest.mergedByBot ? `the ${newest.mergedBy} bot` : newest.mergedBy;
+  const repoName = newest.repo.split("/")[1] ?? newest.repo;
+  const closing: Sentence = {
+    text: `Finally, on ${month} ${d.getUTCDate()}, ${who} merged ${repoName} #${newest.number}, your latest accepted pull request of ${d.getUTCFullYear()}.`,
+    cites: [key],
+  };
+  const room = Math.max(0, MAX_SENTENCES - 1);
+  const trimmed = kept.length > room ? kept.slice(0, room) : kept;
+  return { sentences: [...trimmed, closing], struck };
 }

@@ -1,7 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
 import { cleanLogin, hashIp, json } from "../lib/http.mts";
 import { loadReceipt, overLimit, saveStory, storiesToday } from "../lib/store.mts";
-import { buildPrompt, enforceCitations, STORY_VERSION, writeStory } from "../lib/story.mts";
+import { buildPrompt, enforceCitations, pinClosing, STORY_VERSION, writeStory } from "../lib/story.mts";
 
 const STORIES_PER_HOUR = 6;
 // Hard cap on model calls per day across all visitors, to keep the free credit budget safe.
@@ -9,7 +9,7 @@ const STORIES_PER_DAY = Number(process.env.RECEIPTS_DAILY_STORIES || 60);
 
 export default async (req: Request, context: Context) => {
   const login = cleanLogin(context.params.login ?? new URL(req.url).pathname.split("/").pop());
-  if (!login) return json({ state: "invalid" }, 400);
+  if (!login) return json({ state: "invalid" });
   const key = login.toLowerCase();
 
   try {
@@ -29,7 +29,7 @@ export default async (req: Request, context: Context) => {
     const out = await writeStory(system, user);
     if (!out.ok) return json({ state: "unavailable", reason: out.reason });
 
-    const story = enforceCitations(out.text, receipt.lines);
+    const story = pinClosing(enforceCitations(out.text, receipt.lines), receipt.lines);
     if (story.sentences.length === 0) return json({ state: "unavailable", reason: "no_cited_sentences", struck: story.struck });
 
     await saveStory(key, story, `${receipt.prHash}:${STORY_VERSION}`, out.model);

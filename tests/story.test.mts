@@ -40,3 +40,33 @@ test("is case insensitive on the citation", () => {
   assert.equal(out.sentences.length, 1);
   assert.equal(out.sentences[0].cites[0], "foundry-rs/foundry#18691");
 });
+
+import { pinClosing } from "../netlify/lib/story.mts";
+
+const dated = [
+  { repo: "NethermindEth/nethermind", number: 16485, title: "trie", url: "", mergedAt: "2026-12-01T12:30:36.000Z", mergedBy: "LukaszRozmej", mergedByBot: false, additions: 0, deletions: 0 },
+  { repo: "openwallet-foundation/acapy", number: 4308, title: "cache", url: "", mergedAt: "2026-12-08T17:50:52.000Z", mergedBy: "jamshale", mergedByBot: false, additions: 0, deletions: 0 },
+];
+
+test("pins the closing sentence to the newest merge", () => {
+  const story = {
+    sentences: [
+      { text: "In September you started at arc node.", cites: ["NethermindEth/nethermind#16485"] },
+      { text: "Finally, in December, LukaszRozmej merged your trie fix.", cites: ["NethermindEth/nethermind#16485"] },
+    ],
+    struck: 0,
+  };
+  const out = pinClosing(story, dated);
+  assert.equal(out.sentences.length, 2);
+  assert.deepEqual(out.sentences.at(-1)!.cites, ["openwallet-foundation/acapy#4308"]);
+  assert.match(out.sentences.at(-1)!.text, /December 8/);
+  assert.equal(out.struck, 1);
+});
+
+test("leaves a story that already closes on the newest merge", () => {
+  const story = {
+    sentences: [{ text: "Finally, jamshale merged your cache fix.", cites: ["openwallet-foundation/acapy#4308"] }],
+    struck: 0,
+  };
+  assert.deepEqual(pinClosing(story, dated), story);
+});

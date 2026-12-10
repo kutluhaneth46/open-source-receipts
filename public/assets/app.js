@@ -8,7 +8,7 @@ const els = {
   printer: $("#printer"), led: $("#printer-led"), roll: $("#roll"), receipt: $("#receipt"),
   actions: $("#actions"), dl: $("#dl-btn"), copy: $("#copy-btn"), perma: $("#perma-link"), note: $("#desk-note"),
   story: $("#story"), storyList: $("#story-list"), storyFoot: $("#story-foot"),
-  facts: $("#facts"), kicker: $("#kicker"), headline: $("#headline"), lead: $("#lead"),
+  kicker: $("#kicker"), headline: $("#headline"), lead: $("#lead"),
 };
 
 let current = null;
@@ -49,9 +49,9 @@ function barcode(seed) {
 }
 
 function lineHtml(l) {
-  const short = l.repo;
+  const repo = esc(l.repo).replaceAll("/", "/<wbr>").replaceAll("-", "-<wbr>");
   return `<div class="r-line">
-    <div class="r-line__top"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(short)} #${l.number}</a><span class="r-line__date">${shortDate(l.mergedAt)}</span></div>
+    <div class="r-line__top"><a href="${esc(l.url)}" target="_blank" rel="noopener">${repo}&nbsp;#${l.number}</a><span class="r-line__date">${shortDate(l.mergedAt)}</span></div>
     <div class="r-line__title">${esc(l.title)}</div>
     <span class="stamp${l.mergedByBot ? " stamp--bot" : ""}">Merged ✓ @${esc(l.mergedBy)}</span>
   </div>`;
@@ -75,7 +75,7 @@ function footHtml(r) {
   const skipped = r.skippedOwn || r.skippedSelf
     ? `<div class="r-pair r-muted"><span>left off: own repos</span><span>${r.skippedOwn}</span></div>
        <div class="r-pair r-muted"><span>left off: self merged</span><span>${r.skippedSelf}</span></div>` : "";
-  return `<div class="r-total">TOTAL ACCEPTED: <b>${plural(r.totalPrs, "PR")}</b> · ${plural(r.maintainers, "maintainer")}</div>
+  return `<div class="r-total">TOTAL ACCEPTED: <b>${plural(r.totalPrs, "PR")}</b> · <span class="r-total__m">${plural(r.maintainers, "maintainer")}</span></div>
     <div class="r-pair"><span>PROJECT OWNERS</span><span>${r.owners}</span></div>
     ${rank}
     ${skipped}
@@ -114,21 +114,26 @@ async function printReceipt(r) {
       if (feed.scrollHeight > feed.clientHeight) feed.scrollTop = feed.scrollHeight;
       await sleep(delay);
     }
+    // Rewind the roll so the receipt reads from the first merge.
+    if (feed.scrollTop > 0) {
+      await sleep(700);
+      if (token !== printToken) return;
+      feed.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
   if (token !== printToken) return;
   foot.innerHTML = footHtml(r);
   setPrinting(false, "done");
+  fitFeed();
   els.actions.hidden = false;
   loadWall();
   els.perma.href = `/r/${encodeURIComponent(r.login)}`;
-  renderFacts(r);
   loadStory(r, token);
 }
 
 function voidSlip(title, body, label = "VOID") {
   ++printToken;
   setHeadline(null);
-  els.facts.innerHTML = "";
   current = null;
   els.roll.classList.remove("is-long");
   els.actions.hidden = true;
@@ -143,18 +148,6 @@ function voidSlip(title, body, label = "VOID") {
       <div class="r-muted">no charge</div>
     </div>`;
   setPrinting(false, "error");
-}
-
-function renderFacts(r) {
-  if (!r.totalPrs) { els.facts.innerHTML = ""; return; }
-  const cells = [
-    [r.totalPrs, "pull requests accepted"],
-    [r.maintainers, "maintainers signed"],
-    [r.repos, "repositories"],
-  ];
-  if (r.rank && r.rank.cohort >= 5) cells.push([`top ${r.rank.topPercent}%`, `of ${r.rank.cohort} receipts printed`]);
-  else if (r.rank) cells.push([`#${r.rank.place}`, `of ${r.rank.cohort} receipts printed`]);
-  els.facts.innerHTML = cells.map(([n, l]) => `<div><strong>${esc(n)}</strong><span class="m-text-3">${esc(l)}</span></div>`).join("");
 }
 
 async function getJson(url, init) {
@@ -232,7 +225,7 @@ async function loadStory(r, token) {
 function renderStory(story, r, cached) {
   els.story.hidden = false;
   els.storyList.innerHTML = story.sentences
-    .map((s) => `<li><span>${esc(s.text.replace(/[.!?]$/, ""))}${s.cites.map((c) => citeHtml(c, r.lines)).join("")}${/[!?]$/.test(s.text) ? s.text.slice(-1) : "."}</span></li>`)
+    .map((s) => `<li><div><p class="story__text">${esc(s.text)}</p><p class="story__cites">${s.cites.map((c) => citeHtml(c, r.lines)).join("")}</p></div></li>`)
     .join("");
   const struck = story.struck
     ? ` <span class="story__struck">${plural(story.struck, "sentence")}</span> struck for citing nothing on this receipt.`
@@ -331,7 +324,7 @@ els.copy.addEventListener("click", async () => {
 });
 
 function go(login) {
-  const v = login.trim().replace(/^@/, "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/.*$/, "");
+  const v = login.trim().replace(/^@/, "").replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "").replace(/[?#].*$/, "").replace(/\/.*$/, "");
   if (!LOGIN_RE.test(v)) { els.hint.textContent = "Letters, numbers and single hyphens only."; els.input.focus(); return; }
   els.hint.textContent = "";
   history.pushState({ login: v }, "", `/r/${encodeURIComponent(v)}`);
@@ -343,8 +336,8 @@ const original = { kicker: els.kicker.textContent, headline: els.headline.innerH
 function setHeadline(login) {
   if (login && loginFromPath()) {
     els.kicker.textContent = "Receipt · 2026";
-    const scale = Math.min(1, 11 / (login.length + 1));
-    els.headline.innerHTML = `<span class="h-user" style="font-size:${scale.toFixed(3)}em">@${esc(login)}</span>open source year, signed by the maintainers`;
+    const scale = Math.min(1, Math.max(0.5, 13 / (login.length + 1)));
+    els.headline.innerHTML = `<span class="h-user" style="font-size:${scale.toFixed(3)}em">@${esc(login).replaceAll("-", "-<wbr>")}</span>open source year, signed by the maintainers`;
   } else {
     els.kicker.textContent = original.kicker;
     els.headline.innerHTML = original.headline;
@@ -353,7 +346,32 @@ function setHeadline(login) {
 
 els.form.addEventListener("submit", (e) => { e.preventDefault(); go(els.input.value); });
 document.querySelectorAll("[data-login]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.login); }));
-addEventListener("popstate", () => { load(loginFromPath() || FEATURED); });
+addEventListener("popstate", () => {
+  const l = loginFromPath();
+  if (!l && /^\/r\//.test(location.pathname)) voidSlip("That is not a GitHub username.", "Letters, numbers and single hyphens, up to 39 characters.");
+  else load(l || FEATURED);
+});
+
+/* Size the scrolling feed so it ends between two lines instead of slicing one. */
+function fitFeed(r) {
+  const feed = els.receipt.querySelector("#feed");
+  if (!feed || !els.roll.classList.contains("is-long")) return;
+  feed.style.maxHeight = "";
+  if (feed.scrollHeight <= feed.clientHeight + 1) return;
+  const lines = [...feed.querySelectorAll(".r-line")];
+  if (lines.length < 2) return;
+  const top = feed.getBoundingClientRect().top - feed.scrollTop;
+  const limit = feed.clientHeight;
+  let cut = 0;
+  for (const l of lines) {
+    const bottom = l.getBoundingClientRect().bottom - top;
+    if (bottom <= limit) cut = bottom;
+    else break;
+  }
+  if (cut > 0 && cut < feed.scrollHeight - 1) feed.style.maxHeight = `${Math.floor(cut)}px`;
+}
+let fitTimer = 0;
+addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitFeed(), 150); });
 
 /* wall */
 async function loadWall() {
@@ -383,5 +401,9 @@ addEventListener("scroll", () => {
 }, { passive: true });
 
 const start = loginFromPath();
-load(start || FEATURED, { view: Boolean(start) });
+if (!start && /^\/r\//.test(location.pathname)) {
+  voidSlip("That is not a GitHub username.", "Letters, numbers and single hyphens, up to 39 characters.");
+} else {
+  load(start || FEATURED, { view: Boolean(start) });
+}
 loadWall();

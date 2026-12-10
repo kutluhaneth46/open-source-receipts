@@ -49,7 +49,8 @@
 
 @layer atoms {
   .m-text { font-size: clamp(1rem, .96rem + .2vw, 1.125rem); font-weight: 400; line-height: 1.55; }
-  .m-text-2 { font-size: clamp(2.6rem, 1.5rem + 5vw, 6.5rem); font-weight: 800; line-height: .9; letter-spacing: -.045em; text-transform: lowercase; text-shadow: .045em .04em 0 var(--color-3); }
+  .m-text-2 { font-size: clamp(2rem, 1.4rem + 1.9vw, 3.1rem); font-weight: 800; line-height: .95; letter-spacing: -.04em; text-transform: lowercase; text-shadow: .04em .035em 0 var(--color-3); }
+  #opening .m-text-2 { font-size: clamp(2.3rem, 1.2rem + 2.9vw, 4rem); font-weight: 800; line-height: .92; letter-spacing: -.045em; text-transform: lowercase; text-shadow: .045em .04em 0 var(--color-3); }
   .m-text-3 { font-size: .875rem; font-weight: 600; line-height: 1.35; letter-spacing: .005em; }
   .m-text-4 { font-size: clamp(1.5rem, 1.05rem + 1.9vw, 2.75rem); font-weight: 700; line-height: 1.08; letter-spacing: -.025em; }
   .m-text-6 { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.875rem); font-weight: 800; line-height: 1.05; letter-spacing: -.025em; text-transform: lowercase; }
@@ -73,7 +74,8 @@
   .xword__face { fill: var(--color-3); }
   .xword__layer { fill: var(--color-1); stroke: var(--color-2); stroke-width: 3px; stroke-linejoin: round; transform: translate(calc(var(--ex) * var(--i)), calc(var(--ey) * var(--i))); }
   .xword__contour { fill: none; stroke: var(--color-2); stroke-width: 3px; stroke-linejoin: round; }
-  .wrap { padding: var(--space-2) var(--space-1); padding-left: calc(var(--space-1) + 40px); }
+  .wrap { padding: clamp(56px, 9vh, 110px) var(--space-1); padding-left: calc(var(--space-1) + 40px); }
+  .wrap + .wrap { border-top: 2px solid var(--color-2); }
   .sec-head { display: grid; gap: 1rem; max-width: 46rem; margin-bottom: clamp(28px, 5vh, 56px); }
 }
 
@@ -84,7 +86,7 @@
   #nav > * { pointer-events: auto; }
   #nav .nav__logo { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; padding: 0 1.1rem; border: 2px solid var(--color-2); border-radius: var(--radius-1); background: var(--color-1); font-size: 1.0625rem; font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
   #nav .nav__logo b { font-family: var(--font-mono); font-weight: 600; font-size: .8125rem; padding: .15rem .45rem; border-radius: 999px; background: var(--color-3); color: var(--color-2); letter-spacing: 0; }
-  #nav .nav__links { display: flex; align-items: center; gap: .35rem; padding: 0 0 0 1.1rem; min-height: 3rem; border: 2px solid var(--color-2); border-radius: var(--radius-1); background: var(--color-1); }
+  #nav .nav__links { display: flex; align-items: center; gap: .6rem; padding: 0 1.2rem; min-height: 3rem; border: 2px solid var(--color-2); border-radius: var(--radius-1); background: var(--color-1); }
   #nav .nav__links .m-link { padding: .4rem .45rem; font-size: .9375rem; text-transform: lowercase; }
   #nav .nav__links .m-btn { min-height: calc(3rem - 4px); margin: -2px -2px -2px .4rem; box-shadow: none; }
   #nav .nav__menu { display: none; }
@@ -105,7 +107,7 @@
   #opening .open__copy { display: grid; gap: clamp(20px, 3.4vh, 34px); align-content: start; padding-top: clamp(24px, 6vh, 80px); position: sticky; top: 90px; }
   #opening .open__lead { max-width: 34rem; }
   #opening .m-text-2 { overflow-wrap: anywhere; }
-  #opening .h-user { display: block; margin-bottom: .08em; font-family: var(--font-mono); font-weight: 700; letter-spacing: -.04em; text-transform: none; white-space: nowrap; }
+  #opening .h-user { display: block; width: fit-content; max-width: 100%; margin-bottom: .08em; padding: 0 .12em; margin-left: -.12em; background: var(--color-1); font-family: var(--font-mono); font-weight: 700; letter-spacing: -.04em; text-transform: none; }
   .counter { display: grid; gap: .8rem; max-width: 34rem; padding: clamp(18px, 2.4vw, 28px); border: 2px solid var(--color-2); background: var(--color-4); box-shadow: var(--shadow-1); }
   .counter__row { display: flex; align-items: stretch; gap: .6rem; flex-wrap: wrap; }
   .counter__field { flex: 1 1 14rem; display: flex; align-items: center; gap: .2rem; border-bottom: 2px solid var(--color-2); }
@@ -156,7 +158,7 @@
   .r-avatar { width: 54px; height: 54px; margin: 0 auto .6rem; border-radius: 50%; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; border: 2px solid #1d2140; }
   .r-line { display: grid; gap: .1rem; padding: .55rem 0; border-bottom: 1px dotted #c3c5d6; animation: line-in .28s ease-out both; }
   .r-line__top { display: flex; justify-content: space-between; gap: .8rem; font-weight: 600; }
-  .r-line__top a { text-decoration: none; overflow-wrap: anywhere; }
+  .r-line__top a { text-decoration: none; overflow-wrap: break-word; }
   .r-line__top a:hover { text-decoration: underline; }
   .r-line__date { flex: none; color: #6a6e8c; font-weight: 500; }
   .r-line__title { color: #3b3f60; overflow-wrap: anywhere; }
@@ -181,9 +183,12 @@
   .story { width: min(100%, 470px); display: grid; gap: .9rem; padding: clamp(18px, 2.4vw, 26px); border: 2px solid var(--color-2); background: var(--color-1); box-shadow: var(--shadow-2); }
   .story__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
   .story__list { display: grid; gap: .8rem; counter-reset: s; }
+  .story__text { margin: 0; }
+  .story__cites { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .35rem; }
+  .story__cites:empty { display: none; }
   .story__list li { counter-increment: s; display: grid; grid-template-columns: 2rem 1fr; gap: .3rem; font-size: 1.0625rem; line-height: 1.45; animation: line-in .4s ease-out both; }
   .story__list li::before { content: counter(s, decimal-leading-zero); font-family: var(--font-mono); font-size: .8125rem; font-weight: 600; padding-top: .2rem; color: #d81b55; }
-  .cite { display: inline-block; margin: 0 .25rem 0 .1rem; padding: 0 .35rem; border: 1.5px solid var(--color-2); border-radius: 4px; font-family: var(--font-mono); font-size: .75rem; font-weight: 600; line-height: 1.5; text-decoration: none; white-space: nowrap; vertical-align: .08em; background: var(--paper); }
+  .cite { display: inline-block; margin: 0; padding: 0 .35rem; border: 1.5px solid var(--color-2); border-radius: 4px; font-family: var(--font-mono); font-size: .75rem; font-weight: 600; line-height: 1.5; text-decoration: none; white-space: nowrap; vertical-align: .08em; background: var(--paper); }
   .cite:hover { background: var(--color-3); }
   .story__foot { padding-top: .7rem; border-top: 2px solid var(--color-2); }
   .story__struck { text-decoration: line-through; text-decoration-color: var(--color-3); text-decoration-thickness: 2px; }
@@ -262,4 +267,74 @@
   html { scroll-behavior: auto; }
   .r-line, .story__list li { animation: none; }
   .printer.is-printing .printer__led::before { animation: none; }
+}
+
+/* 404 */
+@layer sections {
+  .notfound { display: grid; place-items: center; min-height: 100svh; padding: 40px var(--space-1); }
+  .notfound .roll { margin-top: 0; width: min(100%, 430px); }
+  .notfound .m-btn { margin-top: .6rem; }
+}
+
+/* small phones: the print button takes the full row under the field */
+@layer sections {
+  @media (max-width: 560px) {
+    .counter__row { flex-wrap: wrap; }
+    .counter__field { flex: 1 1 100%; }
+    .counter__row .m-btn { width: 100%; }
+  }
+}
+
+/* very small phones: keep the logo on one line */
+@layer sections {
+  @media (max-width: 360px) {
+    #nav .nav__logo { font-size: .9375rem; padding: 0 .8rem; white-space: nowrap; }
+  }
+}
+
+/* receipt footer on narrow rolls */
+@layer sections {
+  @media (max-width: 420px) {
+    .r-total { font-size: .8125rem; }
+    .desk__actions .m-btn, .desk__actions .m-btn-2 { flex: 1 1 40%; }
+  }
+}
+
+/* narrow phones: let grid and flex children shrink instead of widening the page */
+@layer sections {
+  .open__copy, .desk, .wall__grid > *, .built__grid > *, .counter, .counter__row > * { min-width: 0; }
+  @media (max-width: 480px) {
+    .ledger { table-layout: fixed; }
+    .ledger th:first-child { width: 52%; }
+    .ledger th.num { white-space: normal; }
+  }
+}
+
+/* receipt header and totals on narrow rolls */
+@layer sections {
+  .r-title { overflow-wrap: normal; text-wrap: balance; }
+  @media (max-width: 420px) {
+    .r-title { font-size: .9rem; letter-spacing: .1em; }
+    .receipt { padding-left: 16px; padding-right: 16px; }
+    .r-total { font-size: .8125rem; letter-spacing: 0; }
+    .r-total__m { white-space: nowrap; }
+  }
+}
+
+/* the fixed header steps aside while reading down, and anchor jumps leave room for it */
+@layer sections {
+  :target, #wall, #built, #faq, #counter { scroll-margin-top: 96px; }
+}
+
+@layer sections {
+  .r-pair > span:first-child { white-space: nowrap; }
+}
+
+
+@layer sections {
+  .desk__actions .m-btn, .desk__actions .m-btn-2 { white-space: nowrap; }
+  @media (max-width: 360px) {
+    .desk__actions { gap: .6rem; }
+    .desk__actions .m-btn, .desk__actions .m-btn-2 { padding-left: .9em; padding-right: .9em; font-size: .875rem; }
+  }
 }

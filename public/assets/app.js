@@ -127,6 +127,8 @@ async function printReceipt(r) {
 
 function voidSlip(title, body, label = "VOID") {
   ++printToken;
+  setHeadline(null);
+  els.facts.innerHTML = "";
   current = null;
   els.roll.classList.remove("is-long");
   els.actions.hidden = true;
@@ -176,6 +178,7 @@ async function load(login, { view = false } = {}) {
   switch (b.state) {
     case "ok":
       document.title = `@${b.receipt.login} · Open Source Receipts 2026`;
+      setHeadline(b.receipt.login);
       if (b.stale) els.note.textContent = "Showing the last saved copy while GitHub cools down.";
       return printReceipt(b.receipt);
     case "not_found":
@@ -332,25 +335,25 @@ function go(login) {
   if (!LOGIN_RE.test(v)) { els.hint.textContent = "Letters, numbers and single hyphens only."; els.input.focus(); return; }
   els.hint.textContent = "";
   history.pushState({ login: v }, "", `/r/${encodeURIComponent(v)}`);
-  setHeadline(v);
   load(v, { view: true });
   if (matchMedia("(max-width: 960px)").matches) $(".desk").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
 
-const original = { kicker: els.kicker.textContent, headline: els.headline.textContent };
+const original = { kicker: els.kicker.textContent, headline: els.headline.innerHTML };
 function setHeadline(login) {
   if (login && loginFromPath()) {
     els.kicker.textContent = "Receipt · 2026";
-    els.headline.textContent = `@${login}'s open source year, signed by the maintainers`;
+    const scale = Math.min(1, 11 / (login.length + 1));
+    els.headline.innerHTML = `<span class="h-user" style="font-size:${scale.toFixed(3)}em">@${esc(login)}</span>open source year, signed by the maintainers`;
   } else {
     els.kicker.textContent = original.kicker;
-    els.headline.textContent = original.headline;
+    els.headline.innerHTML = original.headline;
   }
 }
 
 els.form.addEventListener("submit", (e) => { e.preventDefault(); go(els.input.value); });
 document.querySelectorAll("[data-login]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.login); }));
-addEventListener("popstate", () => { const l = loginFromPath() || FEATURED; setHeadline(l); load(l); });
+addEventListener("popstate", () => { load(loginFromPath() || FEATURED); });
 
 /* wall */
 async function loadWall() {
@@ -380,6 +383,5 @@ addEventListener("scroll", () => {
 }, { passive: true });
 
 const start = loginFromPath();
-setHeadline(start);
 load(start || FEATURED, { view: Boolean(start) });
 loadWall();

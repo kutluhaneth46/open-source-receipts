@@ -105,6 +105,7 @@
   #opening .open__copy { display: grid; gap: clamp(20px, 3.4vh, 34px); align-content: start; padding-top: clamp(24px, 6vh, 80px); position: sticky; top: 90px; }
   #opening .open__lead { max-width: 34rem; }
   #opening .m-text-2 { overflow-wrap: anywhere; }
+  #opening .h-user { display: block; margin-bottom: .08em; font-family: var(--font-mono); font-weight: 700; letter-spacing: -.04em; text-transform: none; white-space: nowrap; }
   .counter { display: grid; gap: .8rem; max-width: 34rem; padding: clamp(18px, 2.4vw, 28px); border: 2px solid var(--color-2); background: var(--color-4); box-shadow: var(--shadow-1); }
   .counter__row { display: flex; align-items: stretch; gap: .6rem; flex-wrap: wrap; }
   .counter__field { flex: 1 1 14rem; display: flex; align-items: center; gap: .2rem; border-bottom: 2px solid var(--color-2); }

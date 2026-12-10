@@ -1,6 +1,8 @@
 import type { Line } from "./github.mts";
 
 export const STORY_MODEL = "gemini-3.1-flash-lite";
+// Bump when the prompt changes so saved stories are rewritten once.
+export const STORY_VERSION = "v2";
 const MAX_LINES_IN_PROMPT = 40;
 const MAX_SENTENCES = 6;
 
@@ -27,19 +29,34 @@ export function pickLines(lines: Line[]): Line[] {
   return [...firsts, ...sampled].slice(0, MAX_LINES_IN_PROMPT).sort((a, b) => a.mergedAt.localeCompare(b.mergedAt));
 }
 
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
 export function buildPrompt(login: string, lines: Line[], totals: { total: number; maintainers: number }) {
-  const ledger = pickLines(lines)
-    .map((l) => `[${keyOf(l)}] ${l.mergedAt.slice(0, 10)} merged by @${l.mergedBy}: ${l.title}`)
+  const picked = pickLines(lines);
+  const ledger = picked
+    .map((l) => {
+      const d = new Date(l.mergedAt);
+      return `[${keyOf(l)}] ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCDate()}, merged by ${l.mergedBy}: ${l.title}`;
+    })
     .join("\n");
+  const byMaintainer = new Map<string, number>();
+  for (const l of lines) byMaintainer.set(l.mergedBy, (byMaintainer.get(l.mergedBy) ?? 0) + 1);
+  const top = [...byMaintainer.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([m, n]) => `${m} merged ${n}`)
+    .join(", ");
   const system = [
-    "You write the short story printed under an open source receipt.",
-    "Use only the pull requests in the ledger. Do not invent projects, numbers, people or outcomes.",
-    `Write ${MAX_SENTENCES - 2} to ${MAX_SENTENCES} short sentences in plain English, in time order, second person ("you").`,
-    "Every sentence must end with one or more citations copied exactly from the ledger, in square brackets, before the full stop.",
-    "Example: In March you taught the cache to forget deleted keys [owner/repo#123].",
-    "Name the maintainer who merged the work where it helps. No hype words, no emojis, no dashes, no lists, no headings.",
+    "You narrate the short story printed under an open source receipt: a year of pull requests that other projects accepted.",
+    "Use only facts from the ledger and the counts given. Never invent projects, people, numbers or outcomes.",
+    `Write ${MAX_SENTENCES - 2} to ${MAX_SENTENCES} sentences in plain, warm English, second person, in time order from the earliest month to the latest.`,
+    "Open with the month and project where the year upstream began. Then follow the projects and maintainers that took the most work. Close with the latest merge.",
+    "Name each month. Name the maintainer simply, for example \"jamshale merged it\" or \"mattsse took it into alloy\". Describe what the change did in everyday words, not by repeating the title.",
+    "Every sentence must end with one or more citations copied exactly from the ledger in square brackets, placed before the full stop.",
+    "Example: In March you taught the cache to forget deleted keys, and jamshale merged it [owner/repo#123].",
+    "No hype, no emojis, no dashes, no lists, no headings, no quotation marks.",
   ].join(" ");
-  const user = `GitHub user: @${login}\nAccepted pull requests in 2026: ${totals.total}, merged by ${totals.maintainers} maintainers.\nLedger:\n${ledger}`;
+  const user = `GitHub user: ${login}\nPull requests merged into other people's repositories in 2026: ${totals.total}, by ${totals.maintainers} maintainers.\nMost merges: ${top}.\nLedger, oldest first:\n${ledger}`;
   return { system, user };
 }
 

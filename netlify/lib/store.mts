@@ -1,6 +1,7 @@
 import { getDatabase } from "@netlify/database";
 import type { Line } from "./github.mts";
 import { YEAR, sha } from "./http.mts";
+import { STORY_VERSION } from "./story.mts";
 
 let cached: ReturnType<typeof getDatabase> | null = null;
 export function db() {
@@ -151,7 +152,7 @@ export async function loadReceipt(loginKey: string, countView = false) {
     updatedAt: iso(r.updated_at),
     views: r.views,
     prHash: r.pr_hash,
-    story: r.story && r.story_hash === r.pr_hash ? { ...r.story, model: r.story_model, at: iso(r.story_at) } : null,
+    story: r.story && r.story_hash === `${r.pr_hash}:${STORY_VERSION}` ? { ...r.story, model: r.story_model, at: iso(r.story_at) } : null,
     rank: rk
       ? {
           // percent_rank() is 1 for the busiest receipt, so the share of receipts at or above this one is 1 - rank.

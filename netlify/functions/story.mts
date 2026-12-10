@@ -1,7 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
 import { cleanLogin, hashIp, json } from "../lib/http.mts";
 import { loadReceipt, overLimit, saveStory, storiesToday } from "../lib/store.mts";
-import { buildPrompt, enforceCitations, writeStory } from "../lib/story.mts";
+import { buildPrompt, enforceCitations, STORY_VERSION, writeStory } from "../lib/story.mts";
 
 const STORIES_PER_HOUR = 6;
 // Hard cap on model calls per day across all visitors, to keep the free credit budget safe.
@@ -32,7 +32,7 @@ export default async (req: Request, context: Context) => {
     const story = enforceCitations(out.text, receipt.lines);
     if (story.sentences.length === 0) return json({ state: "unavailable", reason: "no_cited_sentences", struck: story.struck });
 
-    await saveStory(key, story, receipt.prHash, out.model);
+    await saveStory(key, story, `${receipt.prHash}:${STORY_VERSION}`, out.model);
     return json({ state: "ok", cached: false, story: { ...story, model: out.model, at: new Date().toISOString() } });
   } catch (err) {
     console.error("story failed", err);

@@ -2,7 +2,7 @@ import type { Line } from "./github.mts";
 
 export const STORY_MODEL = "gemini-3.1-flash-lite";
 // Bump when the prompt changes so saved stories are rewritten once.
-export const STORY_VERSION = "v2";
+export const STORY_VERSION = "v3";
 const MAX_LINES_IN_PROMPT = 40;
 const MAX_SENTENCES = 6;
 
@@ -24,9 +24,15 @@ export function pickLines(lines: Line[]): Line[] {
       firsts.push(l);
     }
   }
-  const step = Math.max(1, Math.floor(rest.length / Math.max(1, MAX_LINES_IN_PROMPT - firsts.length)));
-  const sampled = rest.filter((_, i) => i % step === 0);
-  return [...firsts, ...sampled].slice(0, MAX_LINES_IN_PROMPT).sort((a, b) => a.mergedAt.localeCompare(b.mergedAt));
+  // Always keep the newest merges so the closing sentence is about the real end of the year.
+  const latest = lines.slice(-4);
+  const keep = new Set(latest);
+  const pool = rest.filter((l) => !keep.has(l));
+  const room = Math.max(0, MAX_LINES_IN_PROMPT - latest.length - firsts.filter((l) => !keep.has(l)).length);
+  const step = Math.max(1, Math.ceil(pool.length / Math.max(1, room)));
+  const sampled = pool.filter((_, i) => i % step === 0).slice(0, room);
+  const out = [...new Set([...firsts.filter((l) => !keep.has(l)).slice(0, MAX_LINES_IN_PROMPT - latest.length), ...sampled, ...latest])];
+  return out.sort((a, b) => a.mergedAt.localeCompare(b.mergedAt));
 }
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

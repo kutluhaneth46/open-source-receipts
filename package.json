@@ -1,0 +1,20 @@
+{
+  "name": "open-source-receipts",
+  "version": "1.0.0",
+  "description": "Your open source year, printed as a receipt and signed by the maintainers who merged it.",
+  "scripts": {
+    "dev": "netlify dev",
+    "test": "node --test tests/*.test.mts",
+    "db:migrate": "netlify database migrations apply"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@netlify/database": "^2.0.4"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^7.0.0",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

@@ -1,0 +1,122 @@
+import type { Line } from "./github.mts";
+
+export const STORY_MODEL = "gemini-3.1-flash-lite";
+const MAX_LINES_IN_PROMPT = 40;
+const MAX_SENTENCES = 6;
+
+export type Sentence = { text: string; cites: string[] };
+export type Story = { sentences: Sentence[]; struck: number };
+
+export const keyOf = (l: Pick<Line, "repo" | "number">) => `${l.repo}#${l.number}`;
+
+/** Picks a spread of lines for the prompt: every repo at least once, then the rest by date. */
+export function pickLines(lines: Line[]): Line[] {
+  if (lines.length <= MAX_LINES_IN_PROMPT) return lines;
+  const seen = new Set<string>();
+  const firsts: Line[] = [];
+  const rest: Line[] = [];
+  for (const l of lines) {
+    if (seen.has(l.repo)) rest.push(l);
+    else {
+      seen.add(l.repo);
+      firsts.push(l);
+    }
+  }
+  const step = Math.max(1, Math.floor(rest.length / Math.max(1, MAX_LINES_IN_PROMPT - firsts.length)));
+  const sampled = rest.filter((_, i) => i % step === 0);
+  return [...firsts, ...sampled].slice(0, MAX_LINES_IN_PROMPT).sort((a, b) => a.mergedAt.localeCompare(b.mergedAt));
+}
+
+export function buildPrompt(login: string, lines: Line[], totals: { total: number; maintainers: number }) {
+  const ledger = pickLines(lines)
+    .map((l) => `[${keyOf(l)}] ${l.mergedAt.slice(0, 10)} merged by @${l.mergedBy}: ${l.title}`)
+    .join("\n");
+  const system = [
+    "You write the short story printed under an open source receipt.",
+    "Use only the pull requests in the ledger. Do not invent projects, numbers, people or outcomes.",
+    `Write ${MAX_SENTENCES - 2} to ${MAX_SENTENCES} short sentences in plain English, in time order, second person ("you").`,
+    "Every sentence must end with one or more citations copied exactly from the ledger, in square brackets, before the full stop.",
+    "Example: In March you taught the cache to forget deleted keys [owner/repo#123].",
+    "Name the maintainer who merged the work where it helps. No hype words, no emojis, no dashes, no lists, no headings.",
+  ].join(" ");
+  const user = `GitHub user: @${login}\nAccepted pull requests in 2026: ${totals.total}, merged by ${totals.maintainers} maintainers.\nLedger:\n${ledger}`;
+  return { system, user };
+}
+
+/**
+ * Enforces the one rule of the story: a sentence without a valid citation is struck.
+ * Citations that do not match a stored line are removed; a sentence survives only
+ * if at least one of its citations points at a real line on this receipt.
+ */
+export function enforceCitations(raw: string, lines: Pick<Line, "repo" | "number">[]): Story {
+  const valid = new Map(lines.map((l) => [keyOf(l).toLowerCase(), keyOf(l)]));
+  const text = raw
+    .replace(/\r/g, "")
+    .replace(/^\s*[-*#>]+\s*/gm, "")
+    // move citations that follow the full stop to sit before it
+    .replace(/([.!?])\s*((?:\[[^\[\]\n]+\]\s*)+)/g, " $2$1 ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const parts = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [];
+  const sentences: Sentence[] = [];
+  let struck = 0;
+
+  for (const part of parts) {
+    const piece = part.trim();
+    if (!piece) continue;
+    const cites: string[] = [];
+    const body = piece.replace(/\[([^\[\]]+)\]/g, (_m, inner: string) => {
+      for (const ref of inner.split(/[,;]\s*|\s+and\s+/)) {
+        const hit = valid.get(ref.trim().replace(/^@/, "").toLowerCase());
+        if (hit && !cites.includes(hit)) cites.push(hit);
+      }
+      return "";
+    });
+    const clean = body.replace(/\s+([.!?,])/g, "$1").replace(/\s{2,}/g, " ").trim();
+    if (cites.length === 0 || clean.replace(/[.!?]/g, "").trim().length < 8) {
+      struck++;
+      continue;
+    }
+    sentences.push({ text: clean, cites });
+  }
+
+  return { sentences: sentences.slice(0, MAX_SENTENCES), struck: struck + Math.max(0, sentences.length - MAX_SENTENCES) };
+}
+
+export type GatewayResult = { ok: true; text: string; model: string } | { ok: false; reason: string };
+
+/** Calls Gemini through Netlify AI Gateway, which injects GEMINI_API_KEY and GOOGLE_GEMINI_BASE_URL. */
+export async function writeStory(system: string, user: string): Promise<GatewayResult> {
+  const key = process.env.GEMINI_API_KEY;
+  const base = process.env.GOOGLE_GEMINI_BASE_URL;
+  if (!key || !base) return { ok: false, reason: "gateway_missing" };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const res = await fetch(`${base.replace(/\/$/, "")}/v1beta/models/${STORY_MODEL}:generateContent`, {
+      method: "POST",
+      signal: controller.signal,
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { maxOutputTokens: 900, temperature: 0.7 },
+      }),
+    });
+    if (res.status === 429) return { ok: false, reason: "gateway_busy" };
+    if (!res.ok) return { ok: false, reason: `gateway_${res.status}` };
+    const body: any = await res.json();
+    const text = (body.candidates?.[0]?.content?.parts ?? [])
+      .filter((p: any) => typeof p.text === "string" && !p.thought)
+      .map((p: any) => p.text)
+      .join("");
+    if (!text.trim()) return { ok: false, reason: "gateway_empty" };
+    return { ok: true, text, model: STORY_MODEL };
+  } catch (err: any) {
+    return { ok: false, reason: err?.name === "AbortError" ? "gateway_timeout" : "gateway_error" };
+  } finally {
+    clearTimeout(timer);
+  }
+}

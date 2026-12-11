@@ -49,7 +49,7 @@ function barcode(seed) {
 }
 
 function lineHtml(l) {
-  const repo = esc(l.repo).replaceAll("/", "/<wbr>").replaceAll("-", "-<wbr>");
+  const repo = esc(l.repo).replaceAll("/", "/<wbr>").replaceAll("-", "-<wbr>").replaceAll("_", "_<wbr>").replaceAll(".", ".<wbr>");
   return `<div class="r-line">
     <div class="r-line__top"><a href="${esc(l.url)}" target="_blank" rel="noopener">${repo}&nbsp;#${l.number}</a><span class="r-line__date">${shortDate(l.mergedAt)}</span></div>
     <div class="r-line__title">${esc(l.title)}</div>
@@ -199,8 +199,8 @@ function storyLoading() {
 
 function citeHtml(key, lines) {
   const l = lines.find((x) => `${x.repo}#${x.number}`.toLowerCase() === key.toLowerCase());
-  const label = `${key.split("/")[1] || key}`;
-  return l ? `<a class="cite" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}">${esc(label)}</a>` : "";
+  const label = esc(key.split("/")[1] || key).replaceAll("-", "-<wbr>").replaceAll("_", "_<wbr>").replaceAll(".", ".<wbr>");
+  return l ? `<a class="cite" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}">${label}</a>` : "";
 }
 
 async function loadStory(r, token) {

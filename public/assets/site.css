@@ -355,3 +355,21 @@
   }
   .desk { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* long repo names, citation labels and usernames must wrap instead of pushing content past the edge on narrow phones */
+@layer sections {
+  .story, .story__list, .story__list li > div, .story__head > * { min-width: 0; }
+  .story__list { grid-template-columns: minmax(0, 1fr); }
+  .story__list li { grid-template-columns: 2rem minmax(0, 1fr); }
+  .story__text, .story__foot { overflow-wrap: anywhere; }
+  .cite { max-width: 100%; white-space: normal; overflow-wrap: break-word; }
+  .r-line { grid-template-columns: minmax(0, 1fr); }
+  .r-line > * { min-width: 0; }
+  .r-line__top > a { min-width: 0; overflow-wrap: break-word; }
+  .r-line__date { white-space: nowrap; }
+  .stamp { max-width: 100%; overflow-wrap: anywhere; }
+  .r-pair > span:last-child, .r-head, .r-head > * { min-width: 0; }
+  .r-pair > span:last-child { overflow-wrap: anywhere; }
+  .r-perma span { max-width: 100%; overflow-wrap: anywhere; }
+  .h-user { overflow-wrap: anywhere; }
+}

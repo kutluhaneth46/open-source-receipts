@@ -345,3 +345,13 @@
   #nl-badge-frame.is-docked { position: absolute !important; bottom: auto !important; right: auto !important; }
   .footer__badge-slot { height: 72px; }
 }
+
+/* long permalinks in the receipt footer must wrap on narrow phones instead of widening the page */
+@layer sections {
+  .r-perma { display: grid; gap: .15rem; justify-items: center; }
+  .r-perma span { white-space: nowrap; }
+  @media (max-width: 440px) {
+    .r-perma span { white-space: normal; font-size: .72rem; }
+  }
+  .desk { grid-template-columns: minmax(0, 1fr); }
+}

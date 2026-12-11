@@ -84,7 +84,7 @@ function footHtml(r) {
     <div class="r-center r-muted">${serialText(r.serial)} · printed ${new Date(r.updatedAt).toISOString().slice(0, 10)}</div>
     <hr class="r-rule">
     <div class="r-center r-thanks">Thank you for shipping</div>
-    <div class="r-center r-muted">keep this receipt · ${esc(location.host)}/r/${esc(r.login)}</div>`;
+    <div class="r-center r-muted r-perma"><span>keep this receipt</span><span>${esc(location.host)}/r/${esc(r.login)}</span></div>`;
 }
 
 async function printReceipt(r) {

@@ -15,14 +15,25 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Open Source Receipts · your 2026, signed by the maintainers">
 <meta property="og:description" content="Every pull request another project merged in 2026, printed as a receipt and stamped by the maintainer who merged it.">
-<meta property="og:image" content="/assets/og.png">
+<link rel="canonical" href="https://open-source-receipts.netlify.app/">
+<meta property="og:url" content="https://open-source-receipts.netlify.app/">
+<meta property="og:site_name" content="Open Source Receipts">
+<meta property="og:image" content="https://open-source-receipts.netlify.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open Source Receipts: a printed receipt of pull requests merged upstream in 2026, each stamped by the maintainer who merged it.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Open Source Receipts · your 2026, signed by the maintainers">
+<meta name="twitter:description" content="Every pull request another project merged in 2026, printed as a receipt and stamped by the maintainer who merged it.">
+<meta name="twitter:image" content="https://open-source-receipts.netlify.app/assets/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2a7a'/%3E%3Cpath d='M18 12h28v40l-4.7-3-4.6 3-4.7-3-4.7 3-4.6-3-4.7 3z' fill='%23fdfbf4'/%3E%3Cpath d='M24 24h16M24 31h16M24 38h10' stroke='%23ff4f7b' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="module" src="/assets/app.js"></script>
+<script type="module" src="/assets/badge.js"></script>
 </head>
 <body>
 <a class="visually-hidden" href="#main">Skip to the receipt</a>
@@ -124,7 +135,7 @@
   <div class="sec-head">
     <p class="m-kicker">Under the paper</p>
     <h2 class="m-text-2" id="built-title">how it's built on netlify</h2>
-    <p class="m-text">Three Netlify pieces, each doing a job you can see on this page. Nothing is decorative: switch either primitive off and a feature disappears.</p>
+    <p class="m-text">Three Netlify pieces, each doing a job you can see on this page. Nothing is decorative: turn a primitive off and the feature it powers disappears.</p>
   </div>
   <div class="built__grid">
     <article class="card card--ink">
@@ -177,6 +188,7 @@
     </nav>
     <p class="m-text-3 footer__note">Printed in two inks on Netlify. · Design: <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></p>
   </div>
+  <div class="footer__badge-slot" id="badge-slot" aria-hidden="true"></div>
   <div class="footer__mark" aria-hidden="true">
     <svg class="xword footer__svg" viewBox="0 -75 1600 575" focusable="false">
       <use class="xword__layer" href="#footer-word" style="--i:8"/>

@@ -147,7 +147,7 @@ function voidSlip(title, body, label = "VOID") {
       <hr class="r-rule">
       <div class="r-muted">no charge</div>
     </div>`;
-  setPrinting(false, "error");
+  setPrinting(false, label.toLowerCase());
 }
 
 async function getJson(url, init) {
@@ -260,7 +260,7 @@ async function drawImage(r) {
   let y = 110;
   g.textBaseline = "alphabetic"; g.fillStyle = ink;
   g.textAlign = "center"; g.font = `700 30px ${mono}`; g.fillText("OPEN SOURCE RECEIPTS", W / 2, y);
-  y += 34; g.font = `400 20px ${mono}`; g.fillStyle = "#6a6e8c"; g.fillText(`upstream work accepted in ${r.year}`, W / 2, y);
+  y += 34; g.font = `400 20px ${mono}`; g.fillStyle = "#565a78"; g.fillText(`upstream work accepted in ${r.year}`, W / 2, y);
   y += 30; dashed(g, L, R, y);
   y += 40; g.fillStyle = ink; g.font = `600 22px ${mono}`;
   g.textAlign = "left"; g.fillText(serialText(r.serial), L, y);
@@ -274,7 +274,7 @@ async function drawImage(r) {
   for (const l of shown) {
     g.textAlign = "left"; g.fillStyle = ink; g.font = `600 21px ${mono}`;
     g.fillText(fit(g, `${l.repo} #${l.number}`, R - L - 110), L, y);
-    g.textAlign = "right"; g.fillStyle = "#6a6e8c"; g.font = `500 20px ${mono}`; g.fillText(shortDate(l.mergedAt), R, y);
+    g.textAlign = "right"; g.fillStyle = "#565a78"; g.font = `500 20px ${mono}`; g.fillText(shortDate(l.mergedAt), R, y);
     y += 28; g.textAlign = "left"; g.fillStyle = "#3b3f60"; g.font = `400 19px ${mono}`;
     g.fillText(fit(g, l.title, R - L), L, y);
     y += 14;
@@ -286,7 +286,7 @@ async function drawImage(r) {
     g.fillStyle = pink; g.fillText(stamp, 9, 20); g.restore();
     y += 62;
   }
-  if (extra) { g.textAlign = "center"; g.fillStyle = "#6a6e8c"; g.font = `500 19px ${mono}`; g.fillText(`+ ${extra} earlier lines on the full receipt`, W / 2, y); y += 50; }
+  if (extra) { g.textAlign = "center"; g.fillStyle = "#565a78"; g.font = `500 19px ${mono}`; g.fillText(`+ ${extra} earlier lines on the full receipt`, W / 2, y); y += 50; }
 
   g.fillStyle = ink; g.fillRect(L, y, R - L, 3); y += 44;
   g.textAlign = "center"; g.font = `700 25px ${mono}`;
@@ -296,7 +296,7 @@ async function drawImage(r) {
   let bx = W / 2 - 150, seed = r.serial * 7919 + r.login.length;
   while (bx < W / 2 + 150) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; const w = 1 + (seed % 4); g.fillRect(bx, y, w, 50); bx += w + 1 + ((seed >> 4) % 3); }
   y += 84; g.font = `600 20px ${mono}`; g.fillText("THANK YOU FOR SHIPPING", W / 2, y);
-  y += 30; g.fillStyle = "#6a6e8c"; g.font = `400 18px ${mono}`; g.fillText(`${location.host}/r/${r.login}`, W / 2, y);
+  y += 30; g.fillStyle = "#565a78"; g.font = `400 18px ${mono}`; g.fillText(`${location.host}/r/${r.login}`, W / 2, y);
   return c;
 }
 function dashed(g, a, b, y) { g.save(); g.strokeStyle = "#9fa3bf"; g.lineWidth = 2; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(a, y); g.lineTo(b, y); g.stroke(); g.restore(); }

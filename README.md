@@ -6,6 +6,10 @@ Type a GitHub username. The printer reads every pull request that person authore
 
 Built for Netlify Unwrapped 2026, Week 2 (year in review), on **Netlify Database** and **Netlify AI Gateway**.
 
+Live site: https://open-source-receipts.netlify.app
+
+![Open Source Receipts: the landing page with a printed receipt of upstream pull requests](docs/screenshot.png)
+
 Featured receipt: [`/r/kutluhaneth46`](https://open-source-receipts.netlify.app/r/kutluhaneth46)
 
 ## What each Netlify primitive does

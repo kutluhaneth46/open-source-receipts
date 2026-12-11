@@ -149,7 +149,7 @@
   .roll.is-long .receipt__feed { max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-2) transparent; margin-right: -10px; padding-right: 10px; }
   .r-center { text-align: center; }
   .r-title { font-size: 1.05rem; font-weight: 700; letter-spacing: .14em; }
-  .r-muted { color: #6a6e8c; }
+  .r-muted { color: #565a78; }
   .r-rule { border: 0; border-top: 2px dashed #9fa3bf; margin: .8rem 0; }
   .r-rule--solid { border-top-style: solid; border-top-color: #1d2140; }
   .r-pair { display: flex; justify-content: space-between; gap: 1rem; }
@@ -160,7 +160,7 @@
   .r-line__top { display: flex; justify-content: space-between; gap: .8rem; font-weight: 600; }
   .r-line__top a { text-decoration: none; overflow-wrap: break-word; }
   .r-line__top a:hover { text-decoration: underline; }
-  .r-line__date { flex: none; color: #6a6e8c; font-weight: 500; }
+  .r-line__date { flex: none; color: #565a78; font-weight: 500; }
   .r-line__title { color: #3b3f60; overflow-wrap: anywhere; }
   .stamp { justify-self: start; display: inline-block; margin-top: .2rem; padding: .05rem .45rem; border: 2px solid var(--color-3); border-radius: 4px; color: #d81b55; font-weight: 700; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; transform: rotate(-1.6deg); mix-blend-mode: multiply; }
   .r-line:nth-child(even) .stamp { transform: rotate(1.2deg); }
@@ -337,4 +337,11 @@
     .desk__actions { gap: .6rem; }
     .desk__actions .m-btn, .desk__actions .m-btn-2 { padding-left: .9em; padding-right: .9em; font-size: .875rem; }
   }
+}
+
+/* The Netlify badge is fixed to the bottom right corner by Netlify and can cover the receipt.
+   It is moved into a reserved slot in the footer so it never sits on top of page content. */
+@layer sections {
+  #nl-badge-frame.is-docked { position: absolute !important; bottom: auto !important; right: auto !important; }
+  .footer__badge-slot { height: 72px; }
 }
